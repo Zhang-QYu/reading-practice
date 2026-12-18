@@ -3,222 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>阅读理解专项练习（4年级 / 8年级）</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
-      background: #f5f7fb;
-      color: #222;
-      line-height: 1.7;
-    }
-    .container { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
-    h1 { text-align: center; font-size: 24px; margin: 10px 0 24px; }
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      background: #fff; padding: 16px; border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 20px;
-    }
-    select, button {
-      font-size: 16px; padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc;
-    }
-    button { cursor: pointer; background: #2f6fed; color: #fff; border: none; }
-    button:hover { background: #2459c4; }
-    button:disabled { background: #aaa; cursor: not-allowed; }
-    .card {
-      background: #fff; padding: 20px; border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 18px;
-    }
-    .title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
-    .article { white-space: pre-wrap; font-size: 17px; }
-    .question { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #ddd; }
-    .question p { font-weight: 600; margin: 0 0 8px; }
-    label { display: block; padding: 4px 0; cursor: pointer; }
-    .feedback { margin-top: 8px; font-weight: 600; }
-    .correct { color: #15803d; }
-    .wrong { color: #dc2626; }
-    .result { font-size: 18px; font-weight: 700; text-align: center; margin-top: 16px; }
-    .hidden { display: none; }
-  </style>
+  <title>阅读理解专项练习 · 4年级 / 8年级</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="container">
-    <h1>阅读理解专项练习</h1>
-
-    <div class="toolbar">
-      <select id="gradeSelect">
-        <option value="">请选择年级</option>
-        <option value="grade4">4年级</option>
-        <option value="grade8">8年级</option>
-      </select>
-      <button id="loadBtn">开始阅读</button>
-      <button id="nextBtn" class="hidden">换一篇</button>
+    <div class="header">
+      <div class="header-badge">先阅读 · 再理解</div>
+      <h1>阅读理解专项练习</h1>
+      <p>选择年级和篇目，认真读完文章后开始答题</p>
     </div>
 
-    <div id="readingCard" class="card hidden">
-      <div class="title" id="articleTitle"></div>
-      <div class="article" id="articleContent"></div>
-      <div style="margin-top:16px; text-align:right;">
-        <button id="startAnswerBtn">我已读完，开始答题</button>
+    <div class="toolbar">
+      <div class="grade-tabs">
+        <button class="grade-tab active" data-grade="grade4">4年级</button>
+        <button class="grade-tab" data-grade="grade8">8年级</button>
+      </div>
+
+      <select id="articleSelect" aria-label="选择文章"></select>
+      <button id="randomBtn" class="btn btn-soft">随机换一篇</button>
+      <div class="toolbar-spacer"></div>
+    </div>
+
+    <div id="readingCard" class="card">
+      <div class="article-header">
+        <h2 class="article-title" id="articleTitle">文章标题</h2>
+        <span class="article-meta" id="articleTag">4年级</span>
+      </div>
+
+      <div class="article-content" id="articleContent"></div>
+
+      <div class="article-footer">
+        <span class="read-tip">读完后点击右侧按钮，进入理解题</span>
+        <button id="startAnswerBtn" class="btn btn-primary">我已读完，开始答题</button>
       </div>
     </div>
 
     <div id="questionCard" class="card hidden">
       <div id="questionsBox"></div>
-      <div style="margin-top:16px; text-align:right;">
-        <button id="submitBtn">提交答案</button>
+      <div style="margin-top: 18px; text-align: right;">
+        <button id="submitBtn" class="btn btn-primary">提交答案</button>
       </div>
-      <div id="result" class="result"></div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <div class="result-panel">
+        <div style="color: var(--muted); font-size: 14px;">本次成绩</div>
+        <div class="score" id="scoreText">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button id="retryBtn" class="btn btn-soft">重做本篇</button>
+          <button id="nextArticleBtn" class="btn btn-primary">下一篇</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script>
-    const readingData = {
-      grade4: [
-        {
-          title: "小松鼠的秋天",
-          content: "秋天到了，森林里的树叶变黄了。小松鼠一大早就背着篮子出门，它要收集松果过冬。\n\n小松鼠来到一棵大松树下，看见地上落满了松果。它一颗一颗地捡，不一会儿，篮子就装满了。小松鼠擦了擦汗，开心地说：“这个冬天不用发愁了！”",
-          questions: [
-            {
-              q: "小松鼠一大早出门做什么？",
-              options: ["找朋友玩", "收集松果过冬", "看树叶变黄", "练习爬树"],
-              answer: 1,
-              explain: "文中明确说小松鼠要收集松果过冬。"
-            },
-            {
-              q: "小松鼠最后的心情是怎样的？",
-              options: ["难过", "着急", "开心", "害怕"],
-              answer: 2,
-              explain: "小松鼠说“这个冬天不用发愁了”，说明它很开心。"
-            }
-          ]
-        }
-      ],
-      grade8: [
-        {
-          title: "老街的灯",
-          content: "傍晚时分，老街两侧的灯一盏盏亮起来。灯光落在青石板上，像是给旧时光铺了一层暖黄。\n\n巷口修鞋的老人还在低头忙活，收音机里放着模糊的戏曲。风从巷子深处吹来，带着一点饭菜的香气。许多年过去，老街变了，又好像没变。",
-          questions: [
-            {
-              q: "作者对老街的情感主要是？",
-              options: ["厌恶", "怀念与眷恋", "恐惧", "漠不关心"],
-              answer: 1,
-              explain: "通过灯光、修鞋老人、旧街景等描写，表达了对老街的怀念。"
-            },
-            {
-              q: "“又好像没变”指的是什么？",
-              options: ["老街完全没有变化", "老街的人都不在了", "老街仍保留着熟悉的生活气息", "灯光比过去更亮"],
-              answer: 2,
-              explain: "虽然时间过去，但老人、戏曲、饭菜香等生活气息仍在。"
-            }
-          ]
-        }
-      ]
-    };
-
-    let currentArticle = null;
-    let currentGrade = null;
-
-    const gradeSelect = document.getElementById("gradeSelect");
-    const loadBtn = document.getElementById("loadBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const readingCard = document.getElementById("readingCard");
-    const questionCard = document.getElementById("questionCard");
-    const articleTitle = document.getElementById("articleTitle");
-    const articleContent = document.getElementById("articleContent");
-    const questionsBox = document.getElementById("questionsBox");
-    const resultEl = document.getElementById("result");
-    const submitBtn = document.getElementById("submitBtn");
-    const startAnswerBtn = document.getElementById("startAnswerBtn");
-
-    function pickArticle() {
-      const grade = gradeSelect.value;
-      if (!grade) {
-        alert("请先选择年级");
-        return;
-      }
-      currentGrade = grade;
-      const list = readingData[grade];
-      currentArticle = list[Math.floor(Math.random() * list.length)];
-
-      articleTitle.textContent = currentArticle.title;
-      articleContent.textContent = currentArticle.content;
-
-      readingCard.classList.remove("hidden");
-      questionCard.classList.add("hidden");
-      resultEl.textContent = "";
-      nextBtn.classList.remove("hidden");
-    }
-
-    loadBtn.onclick = pickArticle;
-    nextBtn.onclick = pickArticle;
-
-    startAnswerBtn.onclick = () => {
-      if (!currentArticle) return;
-      renderQuestions();
-      questionCard.classList.remove("hidden");
-      questionCard.scrollIntoView({ behavior: "smooth" });
-    };
-
-    function renderQuestions() {
-      questionsBox.innerHTML = "";
-      currentArticle.questions.forEach((item, qIndex) => {
-        const div = document.createElement("div");
-        div.className = "question";
-
-        const p = document.createElement("p");
-        p.textContent = `${qIndex + 1}. ${item.q}`;
-        div.appendChild(p);
-
-        item.options.forEach((opt, optIndex) => {
-          const label = document.createElement("label");
-          const input = document.createElement("input");
-          input.type = "radio";
-          input.name = `q${qIndex}`;
-          input.value = optIndex;
-          label.appendChild(input);
-          label.appendChild(document.createTextNode(" " + opt));
-          div.appendChild(label);
-        });
-
-        const fb = document.createElement("div");
-        fb.className = "feedback";
-        fb.id = `fb${qIndex}`;
-        div.appendChild(fb);
-
-        questionsBox.appendChild(div);
-      });
-      resultEl.textContent = "";
-    }
-
-    submitBtn.onclick = () => {
-      if (!currentArticle) return;
-      let correctCount = 0;
-
-      currentArticle.questions.forEach((item, qIndex) => {
-        const checked = document.querySelector(`input[name="q${qIndex}"]:checked`);
-        const fb = document.getElementById(`fb${qIndex}`);
-        fb.className = "feedback";
-
-        if (!checked) {
-          fb.textContent = "⚠️ 这题还没有选择";
-          fb.classList.add("wrong");
-          return;
-        }
-
-        if (Number(checked.value) === item.answer) {
-          correctCount++;
-          fb.textContent = "✅ 正确：" + item.explain;
-          fb.classList.add("correct");
-        } else {
-          fb.textContent = "❌ 再想想：" + item.explain;
-          fb.classList.add("wrong");
-        }
-      });
-
-      resultEl.textContent = `本篇文章答对 ${correctCount} / ${currentArticle.questions.length} 题`;
-    };
-  </script>
+  <script src="js/data-grade4.js"></script>
+  <script src="js/data-grade8.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
